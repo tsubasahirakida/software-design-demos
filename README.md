@@ -39,3 +39,11 @@ npm run demo
 | [structural-patterns](./structural-patterns) | 第15章 構造のパターン |
 | [behavioral-patterns](./behavioral-patterns) | 第16章 振る舞いのパターン |
 | [patterns-in-typescript-and-go](./patterns-in-typescript-and-go) | 第17章 TypeScript と Go でのパターン（`ts/` と `go/`） |
+| [three-layer](./three-layer) | 第19章 3層アーキテクチャ |
+| [domain-logic-patterns](./domain-logic-patterns) | 第20章 ドメインロジックの置き方 |
+| [active-record-and-data-mapper](./active-record-and-data-mapper) | 第21章 Active Record と Data Mapper |
+| [onion-layers](./onion-layers) | 第23章 オニオンアーキテクチャの層を1つずつ見る |
+| [onion-refactoring](./onion-refactoring) | 第24章 3層からオニオンに作り変える |
+| [onion-testing-and-cost](./onion-testing-and-cost) | 第25章 オニオンのテストと、払う手間 |
+| [layer-or-feature](./layer-or-feature) | 第26章 層で分けるか機能で分けるか |
+| [figures](./figures) | 第22章・第23章の図の元ファイル（SVG） |

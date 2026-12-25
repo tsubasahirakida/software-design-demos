@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="'Hiragino Sans','Noto Sans JP',sans-serif" text-anchor="middle" fill="#212121">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#212121"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#ffffff"/>
+
+  <text x="200" y="70" font-size="34" font-weight="bold">動かす側</text>
+  <text x="200" y="112" font-size="24">アプリを呼ぶ</text>
+  <text x="1420" y="70" font-size="34" font-weight="bold">動かされる側</text>
+  <text x="1420" y="112" font-size="24">アプリに呼ばれる</text>
+
+  <polygon points="380,480 580,130 1020,130 1220,480 1020,830 580,830" fill="#fff8ee" stroke="#e65100" stroke-width="4"/>
+  <text x="800" y="185" font-size="32" font-weight="bold">内側（アプリケーション）</text>
+
+  <rect x="610" y="320" width="340" height="130" rx="10" fill="#c8e6c9" stroke="#2e7d32" stroke-width="3"/>
+  <text x="780" y="375" font-size="30">承認の処理</text>
+  <text x="780" y="418" font-size="28">approveReport</text>
+  <text x="780" y="295" font-size="22">公開する関数が、動かす側のポート</text>
+
+  <rect x="610" y="600" width="340" height="130" rx="10" fill="#ffe0b2" stroke="#e65100" stroke-width="3"/>
+  <text x="780" y="655" font-size="30">業務のルール</text>
+  <text x="780" y="698" font-size="28">ExpenseReport</text>
+
+  <line x1="780" y1="450" x2="780" y2="598" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+
+  <rect x="1010" y="265" width="250" height="100" rx="8" fill="#ffffff" stroke="#e65100" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="1135" y="305" font-size="22">ポート（窓口）</text>
+  <text x="1135" y="343" font-size="24">ReportRepository</text>
+
+  <rect x="1010" y="525" width="250" height="100" rx="8" fill="#ffffff" stroke="#e65100" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="1135" y="565" font-size="22">ポート（窓口）</text>
+  <text x="1135" y="603" font-size="24">Notifier</text>
+
+  <line x1="950" y1="355" x2="1008" y2="325" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="950" y1="420" x2="1030" y2="523" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+
+  <rect x="50" y="240" width="270" height="110" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="185" y="283" font-size="24">アダプタ</text>
+  <text x="185" y="325" font-size="30">HTTP ハンドラ</text>
+
+  <rect x="50" y="500" width="270" height="110" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="185" y="543" font-size="24">アダプタ</text>
+  <text x="185" y="585" font-size="30">テスト</text>
+
+  <line x1="320" y1="300" x2="608" y2="368" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="320" y1="540" x2="608" y2="420" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+
+  <rect x="1300" y="245" width="280" height="140" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="1440" y="286" font-size="24">アダプタ：保存の実装</text>
+  <text x="1440" y="326" font-size="23">InMemory</text>
+  <text x="1440" y="358" font-size="23">ReportRepository</text>
+
+  <rect x="1300" y="520" width="280" height="110" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="1440" y="563" font-size="24">アダプタ：通知の実装</text>
+  <text x="1440" y="603" font-size="24">ConsoleNotifier</text>
+
+  <line x1="1300" y1="315" x2="1262" y2="315" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="1300" y1="575" x2="1262" y2="575" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+
+  <g text-anchor="start" font-size="24">
+    <line x1="260" y1="905" x2="330" y2="905" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+    <text x="345" y="913">A → B は「A が B を知っている」（依存）</text>
+    <rect x="900" y="888" width="34" height="34" fill="#ffe0b2" stroke="#e65100" stroke-width="2"/>
+    <text x="945" y="913">業務のルール</text>
+    <rect x="1140" y="888" width="34" height="34" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <text x="1185" y="913">操作の流れ</text>
+    <rect x="260" y="942" width="34" height="34" fill="#ffffff" stroke="#e65100" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="305" y="967">内側が持つ窓口</text>
+    <rect x="560" y="942" width="34" height="34" fill="#bbdefb" stroke="#1565c0" stroke-width="2"/>
+    <text x="605" y="967">外側の部品</text>
+  </g>
+</svg>

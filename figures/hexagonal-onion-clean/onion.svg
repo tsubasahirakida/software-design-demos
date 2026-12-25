@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600" viewBox="0 0 1600 1600" font-family="'Hiragino Sans','Noto Sans JP',sans-serif" text-anchor="middle" fill="#212121">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#212121"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1600" fill="#ffffff"/>
+
+  <circle cx="800" cy="750" r="730" fill="#e3f2fd" stroke="#1565c0" stroke-width="4"/>
+  <circle cx="800" cy="750" r="480" fill="#e8f5e9" stroke="#2e7d32" stroke-width="4"/>
+  <circle cx="800" cy="750" r="340" fill="#fff3e0" stroke="#e65100" stroke-width="4"/>
+  <circle cx="800" cy="750" r="170" fill="#ffe0b2" stroke="#e65100" stroke-width="4"/>
+
+  <text x="800" y="118" font-size="38" font-weight="bold">外側（UI・インフラ・テスト）</text>
+  <text x="800" y="379" font-size="34" font-weight="bold">アプリケーションサービス</text>
+  <text x="800" y="495" font-size="34" font-weight="bold">ドメインサービス</text>
+  <text x="800" y="710" font-size="34" font-weight="bold">ドメインモデル</text>
+  <text x="800" y="758" font-size="28">業務のルール</text>
+  <text x="800" y="806" font-size="28">ExpenseReport</text>
+
+  <!-- 組み立て -->
+  <rect x="620" y="155" width="360" height="96" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="800" y="195" font-size="28">組み立て</text>
+  <text x="800" y="232" font-size="28">main.ts</text>
+
+  <!-- 窓口 -->
+  <rect x="668" y="945" width="296" height="100" rx="8" fill="#ffffff" stroke="#e65100" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="816" y="974" font-size="22">窓口（インターフェース）</text>
+  <text x="816" y="1006" font-size="23">ReportRepository</text>
+  <text x="816" y="1035" font-size="23">Notifier</text>
+
+  <!-- 操作の流れ -->
+  <rect x="630" y="1104" width="340" height="78" rx="10" fill="#c8e6c9" stroke="#2e7d32" stroke-width="3"/>
+  <text x="800" y="1137" font-size="28">承認の処理</text>
+  <text x="800" y="1170" font-size="28">approveReport</text>
+
+  <!-- 外側の部品 -->
+  <rect x="100" y="865" width="194" height="90" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="197" y="921" font-size="32">テスト</text>
+
+  <rect x="330" y="1212" width="230" height="90" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="445" y="1268" font-size="30">HTTP ハンドラ</text>
+
+  <rect x="1291" y="815" width="212" height="130" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="1397" y="860" font-size="24">保存の実装</text>
+  <text x="1397" y="897" font-size="22">InMemory</text>
+  <text x="1397" y="928" font-size="22">ReportRepository</text>
+
+  <rect x="1040" y="1212" width="230" height="90" rx="10" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+  <text x="1155" y="1244" font-size="24">通知の実装</text>
+  <text x="1155" y="1283" font-size="24">ConsoleNotifier</text>
+
+  <!-- 依存の矢印 -->
+  <line x1="294" y1="916" x2="628" y2="1128" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="545" y1="1212" x2="628" y2="1168" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="1291" y1="900" x2="967" y2="988" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="1065" y1="1212" x2="936" y2="1048" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="850" y1="1104" x2="850" y2="1048" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="638" y1="1102" x2="652" y2="836" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="780" y1="945" x2="780" y2="921" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+
+  <g text-anchor="start" font-size="28">
+    <line x1="250" y1="1530" x2="330" y2="1530" stroke="#212121" stroke-width="3" marker-end="url(#a)"/>
+    <text x="345" y="1540">A → B は「A が B を知っている」（依存）。矢印はすべて中心へ向く</text>
+    <text x="250" y="1585" font-size="24">橙＝業務のルール　緑＝操作の流れ　白の破線＝内側が持つ窓口　青＝外側の部品</text>
+  </g>
+</svg>

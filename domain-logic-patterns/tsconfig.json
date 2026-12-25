@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "es2025",
+    "lib": ["es2025"],
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "transaction-script",
+    "transaction-script-with-change",
+    "anemic",
+    "anemic-with-change",
+    "domain-model",
+    "domain-model-with-change",
+    "transaction-script-forgot-reject",
+    "anemic-forgot-reject",
+    "domain-model-forgot-reject",
+    "tests",
+    "scripts",
+    "vitest.config.ts"
+  ]
+}

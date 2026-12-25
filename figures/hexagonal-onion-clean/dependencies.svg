@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="850" viewBox="0 0 1600 850" font-family="'Hiragino Sans','Noto Sans JP',sans-serif" fill="#202124">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#202124"/>
+    </marker>
+    <marker id="orange-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#bf360c"/>
+    </marker>
+    <g id="http">
+      <rect x="-143" width="286" height="77" rx="12" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+      <text y="49" font-size="26">HTTP ハンドラ</text>
+    </g>
+    <g id="operation">
+      <rect x="-143" width="286" height="74" rx="12" fill="#c8e6c9" stroke="#2e7d32" stroke-width="3"/>
+      <text y="47" font-size="26">承認の処理</text>
+    </g>
+    <g id="rules">
+      <rect x="-143" width="286" height="73" rx="12" fill="#ffe0b2" stroke="#e65100" stroke-width="3"/>
+      <text y="46" font-size="26">業務のルール</text>
+    </g>
+    <g id="store">
+      <rect x="-143" width="286" height="79" rx="12" fill="#bbdefb" stroke="#1565c0" stroke-width="3"/>
+      <text y="50" font-size="26">保存の実装</text>
+    </g>
+  </defs>
+  <rect width="1600" height="850" fill="#fff"/>
+  <g fill="#fafafa" stroke="#9e9e9e" stroke-width="2">
+    <rect x="37" y="20" width="740" height="730" rx="19"/>
+    <rect x="823" y="20" width="740" height="730" rx="19"/>
+  </g>
+  <g text-anchor="middle" font-size="34" font-weight="bold">
+    <text x="407" y="84">3層で下に向ける</text>
+    <text x="1193" y="84">依存を逆転して内側に向ける</text>
+  </g>
+  <g fill="#fff8ee" stroke="#e65100" stroke-width="3">
+    <rect x="104" y="258" width="606" height="297" rx="18"/>
+    <rect x="888" y="258" width="608" height="297" rx="18"/>
+  </g>
+  <g font-size="23">
+    <text x="128" y="298">内側</text>
+    <text x="912" y="298">内側</text>
+  </g>
+  <g text-anchor="middle">
+    <use href="#http" x="407" y="139"/>
+    <use href="#http" x="1070" y="139"/>
+    <use href="#operation" x="407" y="316"/>
+    <use href="#operation" x="1070" y="316"/>
+    <use href="#rules" x="407" y="450"/>
+    <use href="#rules" x="1070" y="450"/>
+    <use href="#store" x="407" y="630"/>
+    <use href="#store" x="1326" y="630"/>
+    <rect x="1235" y="413" width="182" height="110" rx="10" fill="#fff" stroke="#e65100" stroke-width="3" stroke-dasharray="9 6"/>
+    <text x="1326" y="457" font-size="23">保存の窓口</text>
+    <text x="1326" y="491" font-size="19">ReportRepository</text>
+  </g>
+  <g fill="none" stroke="#202124" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M407 218V312"/>
+    <path d="M1070 218V312"/>
+    <path d="M407 392V446"/>
+    <path d="M1070 392V446"/>
+    <path d="M1215 356H1326V409"/>
+  </g>
+  <g fill="none" stroke="#bf360c" stroke-width="5" marker-end="url(#orange-arrow)">
+    <path d="M553 351H610V670H555"/>
+    <path d="M1326 628V528"/>
+  </g>
+  <g fill="#bf360c" font-size="23">
+    <text x="462" y="591">実装を知る</text>
+    <text x="1345" y="588">窓口を知る</text>
+  </g>
+  <text x="80" y="815" font-size="24">矢印はソースコードの依存。橙の矢印は保存の境界を越える依存。</text>
+</svg>

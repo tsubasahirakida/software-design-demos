@@ -1,0 +1,283 @@
+diff --git a/by-feature/reports/application/add-comment.ts b/by-feature/reports/application/add-comment.ts
+new file mode 100644
+index 0000000..9712ab0
+--- /dev/null
++++ b/by-feature/reports/application/add-comment.ts
+@@ -0,0 +1,33 @@
++import {
++  writeComment,
++  type ReportComment,
++} from '../domain/model/report-comment.js'
++import { err, ok, type Result } from '../domain/model/result.js'
++import type { Actor } from '../domain/model/expense-report.js'
++import type { ReportRepository } from '../domain/services/ports.js'
++
++export interface CommentRepository {
++  append(comment: ReportComment): number
++}
++
++type CommentFailure = 'not_found' | 'not_applicant' | 'invalid_comment'
++
++export function buildAddComment(
++  reports: Pick<ReportRepository, 'findById'>,
++  comments: CommentRepository,
++) {
++  return async function addComment(
++    reportId: string,
++    actor: Actor,
++    body: unknown,
++  ): Promise<Result<{ count: number }, CommentFailure>> {
++    const report = await reports.findById(reportId)
++    if (!report) return err('not_found')
++    if (report.applicantId !== actor.userId) return err('not_applicant')
++
++    const comment = writeComment(reportId, body)
++    return comment.ok ? ok({ count: comments.append(comment.value) }) : comment
++  }
++}
++
++export type AddComment = ReturnType<typeof buildAddComment>
+diff --git a/by-feature/reports/domain/model/report-comment.ts b/by-feature/reports/domain/model/report-comment.ts
+new file mode 100644
+index 0000000..1102f0e
+--- /dev/null
++++ b/by-feature/reports/domain/model/report-comment.ts
+@@ -0,0 +1,13 @@
++import { err, ok } from './result.js'
++
++export type ReportComment = {
++  reportId: string
++  text: string
++}
++
++export function writeComment(reportId: string, body: unknown) {
++  const text = typeof body === 'string' ? body.trim() : ''
++  return text && [...text].length <= 200
++    ? ok<ReportComment>({ reportId, text })
++    : err<'invalid_comment'>('invalid_comment')
++}
+diff --git a/by-feature/reports/index.ts b/by-feature/reports/index.ts
+index aaa9ba8..edb2322 100644
+--- a/by-feature/reports/index.ts
++++ b/by-feature/reports/index.ts
+@@ -1,3 +1,5 @@
++import { buildAddComment } from './application/add-comment.js'
++import { createMemoryComments } from './infrastructure/memory-comments.js'
+ import { createReportService } from './application/report-service.js'
+ import type {
+   ExpenseReport,
+@@ -22,7 +24,8 @@ export type ReportTransition = (
+ export function createReportsModule(notifier: Notifier) {
+   const repository = createMemoryReports()
+   const service = createReportService(repository, notifier)
++  const addComment = buildAddComment(repository, createMemoryComments())
+   const transition: ReportTransition = service.transition
+ 
+-  return { routes: createReportsRoutes(service), transition }
++  return { routes: createReportsRoutes(service, addComment), transition }
+ }
+diff --git a/by-feature/reports/infrastructure/memory-comments.ts b/by-feature/reports/infrastructure/memory-comments.ts
+new file mode 100644
+index 0000000..f9a63a2
+--- /dev/null
++++ b/by-feature/reports/infrastructure/memory-comments.ts
+@@ -0,0 +1,15 @@
++import type { ReportComment } from '../domain/model/report-comment.js'
++import type { CommentRepository } from '../application/add-comment.js'
++
++export function createMemoryComments(): CommentRepository {
++  const byReport = new Map<string, ReportComment[]>()
++
++  return {
++    append(comment) {
++      const comments = byReport.get(comment.reportId) ?? []
++      comments.push(comment)
++      byReport.set(comment.reportId, comments)
++      return comments.length
++    },
++  }
++}
+diff --git a/by-feature/reports/presentation/routes.ts b/by-feature/reports/presentation/routes.ts
+index 22856cc..600dcf4 100644
+--- a/by-feature/reports/presentation/routes.ts
++++ b/by-feature/reports/presentation/routes.ts
+@@ -1,3 +1,4 @@
++import type { AddComment } from '../application/add-comment.js'
+ import { Hono } from 'hono'
+ import { actorOf, failure, unauthorized } from '../../http.js'
+ import type {
+@@ -48,7 +49,10 @@ function parseItem(body: unknown): ExpenseItem | undefined {
+   }
+ }
+ 
+-export function createReportsRoutes(service: ReportsService) {
++export function createReportsRoutes(
++  service: ReportsService,
++  addComment: AddComment,
++) {
+   const app = new Hono()
+ 
+   app.post('/reports', async (c) => {
+@@ -79,6 +83,22 @@ export function createReportsRoutes(service: ReportsService) {
+     return result.ok ? c.json(result.value) : failure(c, result.error)
+   })
+ 
++  app.post('/reports/:id/comments', async (c) => {
++    const actor = actorOf(c)
++    if (!actor) return unauthorized(c)
++    const body: unknown = await c.req.json().catch(() => null)
++    const text =
++      typeof body === 'object' && body !== null && 'text' in body
++        ? body.text
++        : undefined
++    const result = await addComment(c.req.param('id'), actor, text)
++    if (result.ok) return c.json(result.value, 201)
++    if (result.error === 'invalid_comment') {
++      return c.json({ error: 'コメントは1〜200文字で入力してください' }, 400)
++    }
++    return failure(c, result.error)
++  })
++
+   app.get('/reports', async (c) =>
+     c.json(
+       (await service.list()).map((report) => ({
+diff --git a/by-layer/application/add-comment.ts b/by-layer/application/add-comment.ts
+new file mode 100644
+index 0000000..9712ab0
+--- /dev/null
++++ b/by-layer/application/add-comment.ts
+@@ -0,0 +1,33 @@
++import {
++  writeComment,
++  type ReportComment,
++} from '../domain/model/report-comment.js'
++import { err, ok, type Result } from '../domain/model/result.js'
++import type { Actor } from '../domain/model/expense-report.js'
++import type { ReportRepository } from '../domain/services/ports.js'
++
++export interface CommentRepository {
++  append(comment: ReportComment): number
++}
++
++type CommentFailure = 'not_found' | 'not_applicant' | 'invalid_comment'
++
++export function buildAddComment(
++  reports: Pick<ReportRepository, 'findById'>,
++  comments: CommentRepository,
++) {
++  return async function addComment(
++    reportId: string,
++    actor: Actor,
++    body: unknown,
++  ): Promise<Result<{ count: number }, CommentFailure>> {
++    const report = await reports.findById(reportId)
++    if (!report) return err('not_found')
++    if (report.applicantId !== actor.userId) return err('not_applicant')
++
++    const comment = writeComment(reportId, body)
++    return comment.ok ? ok({ count: comments.append(comment.value) }) : comment
++  }
++}
++
++export type AddComment = ReturnType<typeof buildAddComment>
+diff --git a/by-layer/domain/model/report-comment.ts b/by-layer/domain/model/report-comment.ts
+new file mode 100644
+index 0000000..1102f0e
+--- /dev/null
++++ b/by-layer/domain/model/report-comment.ts
+@@ -0,0 +1,13 @@
++import { err, ok } from './result.js'
++
++export type ReportComment = {
++  reportId: string
++  text: string
++}
++
++export function writeComment(reportId: string, body: unknown) {
++  const text = typeof body === 'string' ? body.trim() : ''
++  return text && [...text].length <= 200
++    ? ok<ReportComment>({ reportId, text })
++    : err<'invalid_comment'>('invalid_comment')
++}
+diff --git a/by-layer/infrastructure/memory-comments.ts b/by-layer/infrastructure/memory-comments.ts
+new file mode 100644
+index 0000000..f9a63a2
+--- /dev/null
++++ b/by-layer/infrastructure/memory-comments.ts
+@@ -0,0 +1,15 @@
++import type { ReportComment } from '../domain/model/report-comment.js'
++import type { CommentRepository } from '../application/add-comment.js'
++
++export function createMemoryComments(): CommentRepository {
++  const byReport = new Map<string, ReportComment[]>()
++
++  return {
++    append(comment) {
++      const comments = byReport.get(comment.reportId) ?? []
++      comments.push(comment)
++      byReport.set(comment.reportId, comments)
++      return comments.length
++    },
++  }
++}
+diff --git a/by-layer/main.ts b/by-layer/main.ts
+index 819c723..955ba8f 100644
+--- a/by-layer/main.ts
++++ b/by-layer/main.ts
+@@ -1,7 +1,13 @@
++import { buildAddComment } from './application/add-comment.js'
++import { createMemoryComments } from './infrastructure/memory-comments.js'
+ import { createReportService } from './application/report-service.js'
+ import { createMemoryReports } from './infrastructure/memory-reports.js'
+ import { consoleNotifier } from './infrastructure/notifier.js'
+ import { createApp } from './presentation/app.js'
+ 
+-export const buildApp = () =>
+-  createApp(createReportService(createMemoryReports(), consoleNotifier))
++export function buildApp() {
++  const reports = createMemoryReports()
++  const service = createReportService(reports, consoleNotifier)
++  const addComment = buildAddComment(reports, createMemoryComments())
++  return createApp(service, addComment)
++}
+diff --git a/by-layer/presentation/app.ts b/by-layer/presentation/app.ts
+index 2e1f82e..5327de8 100644
+--- a/by-layer/presentation/app.ts
++++ b/by-layer/presentation/app.ts
+@@ -1,3 +1,4 @@
++import type { AddComment } from '../application/add-comment.js'
+ import { Hono, type Context } from 'hono'
+ import type {
+   Actor,
+@@ -112,7 +113,7 @@ const reasonOf = (body: unknown): string =>
+     : ''
+ 
+ // 入力を読み、アプリケーションサービスを呼び、結果を応答に変える。それだけ
+-export function createApp(service: ReportService) {
++export function createApp(service: ReportService, addComment: AddComment) {
+   const app = new Hono()
+ 
+   app.post('/reports', async (c) => {
+@@ -165,6 +166,22 @@ export function createApp(service: ReportService) {
+     return result.ok ? c.json(result.value) : failure(c, result.error)
+   })
+ 
++  app.post('/reports/:id/comments', async (c) => {
++    const actor = actorOf(c)
++    if (!actor) return unauthorized(c)
++    const body: unknown = await c.req.json().catch(() => null)
++    const text =
++      typeof body === 'object' && body !== null && 'text' in body
++        ? body.text
++        : undefined
++    const result = await addComment(c.req.param('id'), actor, text)
++    if (result.ok) return c.json(result.value, 201)
++    if (result.error === 'invalid_comment') {
++      return c.json({ error: 'コメントは1〜200文字で入力してください' }, 400)
++    }
++    return failure(c, result.error)
++  })
++
+   app.get('/reports', async (c) =>
+     c.json(
+       (await service.list()).map((report) => ({

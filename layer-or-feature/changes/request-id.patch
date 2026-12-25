@@ -1,0 +1,36 @@
+diff --git a/by-feature/main.ts b/by-feature/main.ts
+index 7d2a7a0..ef9ac87 100644
+--- a/by-feature/main.ts
++++ b/by-feature/main.ts
+@@ -1,4 +1,5 @@
+ import { Hono } from 'hono'
++import { requestId } from 'hono/request-id'
+ import { createApprovalsModule } from './approvals/index.js'
+ import { consoleNotifier } from './notifications/index.js'
+ import { createPaymentsModule } from './payments/index.js'
+@@ -7,6 +8,7 @@ import { createReportsModule } from './reports/index.js'
+ export function buildApp() {
+   const reports = createReportsModule(consoleNotifier)
+   const app = new Hono()
++  app.use('*', requestId())
+   app.route('/', reports.routes)
+   app.route('/', createApprovalsModule(reports.transition))
+   app.route('/', createPaymentsModule(reports.transition))
+diff --git a/by-layer/presentation/app.ts b/by-layer/presentation/app.ts
+index 2e1f82e..c7afa1e 100644
+--- a/by-layer/presentation/app.ts
++++ b/by-layer/presentation/app.ts
+@@ -1,4 +1,5 @@
+ import { Hono, type Context } from 'hono'
++import { requestId } from 'hono/request-id'
+ import type {
+   Actor,
+   Category,
+@@ -114,6 +115,7 @@ const reasonOf = (body: unknown): string =>
+ // 入力を読み、アプリケーションサービスを呼び、結果を応答に変える。それだけ
+ export function createApp(service: ReportService) {
+   const app = new Hono()
++  app.use('*', requestId())
+ 
+   app.post('/reports', async (c) => {
+     const actor = actorOf(c)

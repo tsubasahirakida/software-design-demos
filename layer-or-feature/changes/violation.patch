@@ -1,0 +1,10 @@
+diff --git a/by-feature/approvals/application/approvals.ts b/by-feature/approvals/application/approvals.ts
+index db72713..7f78e7a 100644
+--- a/by-feature/approvals/application/approvals.ts
++++ b/by-feature/approvals/application/approvals.ts
+@@ -10,3 +10,5 @@ export function createApprovals(transition: ReportTransition) {
+ }
+ 
+ export type ApprovalsService = ReturnType<typeof createApprovals>
++
++export type { ExpenseReport } from '../../reports/domain/model/expense-report.js'

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1250" width="1600" height="1250" font-family="Hiragino Sans, Noto Sans JP, sans-serif" text-anchor="middle">
+  <rect width="1600" height="1250" fill="#ffffff"/>
+  <ellipse cx="800" cy="646" rx="720" ry="540" fill="#e3f2fd" stroke="#1565c0" stroke-width="4"/>
+  <ellipse cx="800" cy="646" rx="570" ry="414" fill="#e8f5e9" stroke="#2e7d32" stroke-width="4"/>
+  <ellipse cx="800" cy="646" rx="432" ry="296" fill="#fff3e0" stroke="#e65100" stroke-width="4"/>
+  <ellipse cx="800" cy="646" rx="282" ry="164" fill="#ffe0b2" stroke="#e65100" stroke-width="4"/>
+  <g fill="#212121" font-size="38" font-weight="700">
+    <text x="800" y="167">外側</text>
+    <text x="800" y="299" font-size="36">アプリケーションサービス</text>
+    <text x="800" y="416">ドメインサービスの層</text>
+    <text x="800" y="625">ドメインモデル</text>
+  </g>
+  <g fill="#212121" font-family="Menlo, monospace" font-size="31">
+    <text x="800" y="210" font-size="25">presentation/app.ts · main.ts</text>
+    <text x="800" y="1105" font-size="23">infrastructure/memory-reports.ts · sqlite-reports.ts</text>
+    <text x="800" y="1145" font-size="23">infrastructure/notifier.ts · tests/</text>
+    <text x="800" y="337" font-size="29">application/report-service.ts</text>
+    <text x="800" y="461">domain/services/ports.ts</text>
+    <text x="800" y="680">expense-report.ts</text>
+    <text x="800" y="725">result.ts</text>
+  </g>
+  <text x="800" y="1225" fill="#212121" font-size="31">ソースコードの依存は、自分の層か内側の層に向く</text>
+</svg>

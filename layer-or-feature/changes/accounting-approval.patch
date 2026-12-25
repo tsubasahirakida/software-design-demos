@@ -1,0 +1,246 @@
+diff --git a/by-feature/http.ts b/by-feature/http.ts
+index 7c40c6b..c50e565 100644
+--- a/by-feature/http.ts
++++ b/by-feature/http.ts
+@@ -11,19 +11,19 @@ const ERRORS = {
+   invalid_item: { status: 400, message: '明細の形が正しくありません' },
+   submit_only_draft: { status: 409, message: '提出できるのは下書きだけです' },
+   no_items: { status: 409, message: '明細がない申請は提出できません' },
+-  approve_not_manager: { status: 403, message: '承認できるのは上長だけです' },
+-  approve_not_submitted: {
++  approve_not_pending: {
+     status: 409,
+-    message: '承認できるのは提出済みだけです',
++    message: '承認できるのは承認待ちの申請だけです',
+   },
++  approve_wrong_role: { status: 403, message: 'この段階の承認はできません' },
+   approve_own_report: { status: 403, message: '自分の申請は承認できません' },
+-  reject_not_manager: {
+-    status: 403,
+-    message: '差し戻しできるのは上長だけです',
+-  },
+-  reject_not_submitted: {
++  reject_not_pending: {
+     status: 409,
+-    message: '差し戻しできるのは提出済みだけです',
++    message: '差し戻しできるのは承認待ちの申請だけです',
++  },
++  reject_wrong_role: {
++    status: 403,
++    message: 'この段階の差し戻しはできません',
+   },
+   reject_own_report: { status: 403, message: '自分の申請は差し戻しできません' },
+   reason_required: { status: 400, message: '差し戻しの理由が必要です' },
+diff --git a/by-feature/reports/domain/model/expense-report.ts b/by-feature/reports/domain/model/expense-report.ts
+index 273bbdb..076d054 100644
+--- a/by-feature/reports/domain/model/expense-report.ts
++++ b/by-feature/reports/domain/model/expense-report.ts
+@@ -17,6 +17,7 @@ export type Actor = {
+ export type ReportState =
+   | { status: 'draft' }
+   | { status: 'submitted' }
++  | { status: 'awaiting_accounting' }
+   | { status: 'approved' }
+   | { status: 'rejected'; reason: string }
+   | { status: 'paid' }
+@@ -37,11 +38,11 @@ export type Failure =
+   | 'invalid_item'
+   | 'submit_only_draft'
+   | 'no_items'
+-  | 'approve_not_manager'
+-  | 'approve_not_submitted'
++  | 'approve_wrong_role'
++  | 'approve_not_pending'
+   | 'approve_own_report'
+-  | 'reject_not_manager'
+-  | 'reject_not_submitted'
++  | 'reject_wrong_role'
++  | 'reject_not_pending'
+   | 'reject_own_report'
+   | 'reason_required'
+   | 'reopen_only_rejected'
+@@ -53,10 +54,14 @@ export type ReportChange = {
+   notice?: { to: string; message: string }
+ }
+ 
++const ACCOUNTING_APPROVAL_THRESHOLD = 100_000
++
+ function assignedReviewer(state: ReportState): Actor['role'] | undefined {
+   switch (state.status) {
+     case 'submitted':
+       return 'manager'
++    case 'awaiting_accounting':
++      return 'accounting'
+     case 'draft':
+     case 'approved':
+     case 'rejected':
+@@ -134,10 +139,20 @@ export class ExpenseReport {
+   }
+ 
+   approve(actor: Actor): Result<ReportChange, Failure> {
+-    if (actor.role !== 'manager') return err('approve_not_manager')
+-    if (assignedReviewer(this.#data.state) === undefined)
+-      return err('approve_not_submitted')
++    const reviewer = assignedReviewer(this.#data.state)
++    if (!reviewer) return err('approve_not_pending')
++    if (actor.role !== reviewer) return err('approve_wrong_role')
+     if (actor.userId === this.applicantId) return err('approve_own_report')
++    if (
++      this.status === 'submitted' &&
++      this.total >= ACCOUNTING_APPROVAL_THRESHOLD
++    ) {
++      this.#data.state = { status: 'awaiting_accounting' }
++      return ok({
++        status: this.status,
++        notice: { to: '経理', message: `申請 ${this.id} の承認をお願いします` },
++      })
++    }
+     this.#data.state = { status: 'approved' }
+     return ok({
+       status: this.status,
+@@ -149,9 +164,9 @@ export class ExpenseReport {
+   }
+ 
+   reject(actor: Actor, reason: string): Result<ReportChange, Failure> {
+-    if (actor.role !== 'manager') return err('reject_not_manager')
+-    if (assignedReviewer(this.#data.state) === undefined)
+-      return err('reject_not_submitted')
++    const reviewer = assignedReviewer(this.#data.state)
++    if (!reviewer) return err('reject_not_pending')
++    if (actor.role !== reviewer) return err('reject_wrong_role')
+     if (actor.userId === this.applicantId) return err('reject_own_report')
+     if (reason === '') return err('reason_required')
+     this.#data.state = { status: 'rejected', reason }
+diff --git a/by-feature/reports/presentation/routes.ts b/by-feature/reports/presentation/routes.ts
+index 22856cc..3e0bbde 100644
+--- a/by-feature/reports/presentation/routes.ts
++++ b/by-feature/reports/presentation/routes.ts
+@@ -17,6 +17,7 @@ const CATEGORIES: readonly string[] = [
+ const STATUS_LABELS: Record<Status, string> = {
+   draft: '下書き',
+   submitted: '提出済み',
++  awaiting_accounting: '経理の承認待ち',
+   approved: '承認済み',
+   rejected: '差し戻し',
+   paid: '支払い済み',
+diff --git a/by-layer/domain/model/expense-report.ts b/by-layer/domain/model/expense-report.ts
+index 273bbdb..076d054 100644
+--- a/by-layer/domain/model/expense-report.ts
++++ b/by-layer/domain/model/expense-report.ts
+@@ -17,6 +17,7 @@ export type Actor = {
+ export type ReportState =
+   | { status: 'draft' }
+   | { status: 'submitted' }
++  | { status: 'awaiting_accounting' }
+   | { status: 'approved' }
+   | { status: 'rejected'; reason: string }
+   | { status: 'paid' }
+@@ -37,11 +38,11 @@ export type Failure =
+   | 'invalid_item'
+   | 'submit_only_draft'
+   | 'no_items'
+-  | 'approve_not_manager'
+-  | 'approve_not_submitted'
++  | 'approve_wrong_role'
++  | 'approve_not_pending'
+   | 'approve_own_report'
+-  | 'reject_not_manager'
+-  | 'reject_not_submitted'
++  | 'reject_wrong_role'
++  | 'reject_not_pending'
+   | 'reject_own_report'
+   | 'reason_required'
+   | 'reopen_only_rejected'
+@@ -53,10 +54,14 @@ export type ReportChange = {
+   notice?: { to: string; message: string }
+ }
+ 
++const ACCOUNTING_APPROVAL_THRESHOLD = 100_000
++
+ function assignedReviewer(state: ReportState): Actor['role'] | undefined {
+   switch (state.status) {
+     case 'submitted':
+       return 'manager'
++    case 'awaiting_accounting':
++      return 'accounting'
+     case 'draft':
+     case 'approved':
+     case 'rejected':
+@@ -134,10 +139,20 @@ export class ExpenseReport {
+   }
+ 
+   approve(actor: Actor): Result<ReportChange, Failure> {
+-    if (actor.role !== 'manager') return err('approve_not_manager')
+-    if (assignedReviewer(this.#data.state) === undefined)
+-      return err('approve_not_submitted')
++    const reviewer = assignedReviewer(this.#data.state)
++    if (!reviewer) return err('approve_not_pending')
++    if (actor.role !== reviewer) return err('approve_wrong_role')
+     if (actor.userId === this.applicantId) return err('approve_own_report')
++    if (
++      this.status === 'submitted' &&
++      this.total >= ACCOUNTING_APPROVAL_THRESHOLD
++    ) {
++      this.#data.state = { status: 'awaiting_accounting' }
++      return ok({
++        status: this.status,
++        notice: { to: '経理', message: `申請 ${this.id} の承認をお願いします` },
++      })
++    }
+     this.#data.state = { status: 'approved' }
+     return ok({
+       status: this.status,
+@@ -149,9 +164,9 @@ export class ExpenseReport {
+   }
+ 
+   reject(actor: Actor, reason: string): Result<ReportChange, Failure> {
+-    if (actor.role !== 'manager') return err('reject_not_manager')
+-    if (assignedReviewer(this.#data.state) === undefined)
+-      return err('reject_not_submitted')
++    const reviewer = assignedReviewer(this.#data.state)
++    if (!reviewer) return err('reject_not_pending')
++    if (actor.role !== reviewer) return err('reject_wrong_role')
+     if (actor.userId === this.applicantId) return err('reject_own_report')
+     if (reason === '') return err('reason_required')
+     this.#data.state = { status: 'rejected', reason }
+diff --git a/by-layer/presentation/app.ts b/by-layer/presentation/app.ts
+index 2e1f82e..7f611c7 100644
+--- a/by-layer/presentation/app.ts
++++ b/by-layer/presentation/app.ts
+@@ -18,6 +18,7 @@ const CATEGORIES: readonly string[] = [
+ const STATUS_LABELS: Record<Status, string> = {
+   draft: '下書き',
+   submitted: '提出済み',
++  awaiting_accounting: '経理の承認待ち',
+   approved: '承認済み',
+   rejected: '差し戻し',
+   paid: '支払い済み',
+@@ -37,19 +38,19 @@ const ERRORS: Record<
+   invalid_item: { status: 400, message: '明細の形が正しくありません' },
+   submit_only_draft: { status: 409, message: '提出できるのは下書きだけです' },
+   no_items: { status: 409, message: '明細がない申請は提出できません' },
+-  approve_not_manager: { status: 403, message: '承認できるのは上長だけです' },
+-  approve_not_submitted: {
++  approve_not_pending: {
+     status: 409,
+-    message: '承認できるのは提出済みだけです',
++    message: '承認できるのは承認待ちの申請だけです',
+   },
++  approve_wrong_role: { status: 403, message: 'この段階の承認はできません' },
+   approve_own_report: { status: 403, message: '自分の申請は承認できません' },
+-  reject_not_manager: {
+-    status: 403,
+-    message: '差し戻しできるのは上長だけです',
+-  },
+-  reject_not_submitted: {
++  reject_not_pending: {
+     status: 409,
+-    message: '差し戻しできるのは提出済みだけです',
++    message: '差し戻しできるのは承認待ちの申請だけです',
++  },
++  reject_wrong_role: {
++    status: 403,
++    message: 'この段階の差し戻しはできません',
+   },
+   reject_own_report: { status: 403, message: '自分の申請は差し戻しできません' },
+   reason_required: { status: 400, message: '差し戻しの理由が必要です' },

@@ -1,0 +1,29 @@
+--- a/src/domain/model/expense-report.ts
++++ b/src/domain/model/expense-report.ts
+@@ -25,7 +25,7 @@
+
+ export type ReportSnapshot = {
+   id: string
+-  applicantId: string
++  requestedBy: string
+   state: ReportState
+   items: ExpenseItem[]
+ }
+@@ -79,7 +79,7 @@
+   static create(id: string, applicantId: string): ExpenseReport {
+     return new ExpenseReport({
+       id,
+-      applicantId,
++      requestedBy: applicantId,
+       state: { status: 'draft' },
+       items: [],
+     })
+@@ -99,7 +99,7 @@
+   }
+
+   get applicantId(): string {
+-    return this.#data.applicantId
++    return this.#data.requestedBy
+   }
+
+   get status(): Status {
