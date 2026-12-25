@@ -26,3 +26,4 @@ npm run demo
 | --- | --- |
 | [map](./map) | 第1章 用語を粒度で並べる |
 | [cohesion-and-coupling](./cohesion-and-coupling) | 第2章 よい設計を何で測るか |
+| [object-oriented](./object-oriented) | 第4章 オブジェクト指向 |
