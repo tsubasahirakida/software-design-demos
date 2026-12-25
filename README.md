@@ -54,4 +54,7 @@ npm run demo
 | [domain-and-application-service](./domain-and-application-service) | 第33章 ドメインサービスとアプリケーションサービス |
 | [domain-event](./domain-event) | 第34章 ドメインイベント |
 | [cqrs-and-event-sourcing](./cqrs-and-event-sourcing) | 第35章 CQRS とイベントソーシング |
+| [modular-monolith](./modular-monolith) | 第37章 モジュラーモノリス |
+| [service-boundaries](./service-boundaries) | 第39章 サービスをどこで分けるか |
+| [service-communication](./service-communication) | 第40章 サービスどうしの通信と障害 |
 | [figures](./figures) | 第22章・第23章の図の元ファイル（SVG） |
