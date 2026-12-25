@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/isp/before-with-change", "src/isp/after-with-change"],
+  "exclude": []
+}

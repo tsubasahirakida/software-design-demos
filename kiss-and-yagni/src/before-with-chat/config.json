@@ -1,0 +1,6 @@
+{
+  "plugins": [
+    { "name": "mail", "options": { "label": "メール" } },
+    { "name": "chat", "options": { "label": "チャット" } }
+  ]
+}

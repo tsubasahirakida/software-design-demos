@@ -28,3 +28,14 @@ npm run demo
 | [cohesion-and-coupling](./cohesion-and-coupling) | 第2章 よい設計を何で測るか |
 | [object-oriented](./object-oriented) | 第4章 オブジェクト指向 |
 | [functional](./functional) | 第5章 関数型 |
+| [kiss-and-yagni](./kiss-and-yagni) | 第6章 KISS と YAGNI |
+| [dry](./dry) | 第7章 DRY |
+| [separation-of-concerns](./separation-of-concerns) | 第8章 関心の分離とデメテルの法則 |
+| [single-responsibility](./single-responsibility) | 第9章 単一責任の原則 |
+| [open-closed](./open-closed) | 第10章 開放閉鎖の原則 |
+| [liskov-and-interface-segregation](./liskov-and-interface-segregation) | 第11章 リスコフの置換原則とインターフェース分離の原則 |
+| [dependency-inversion](./dependency-inversion) | 第12章 依存性逆転の原則 |
+| [creational-patterns](./creational-patterns) | 第14章 生成のパターン |
+| [structural-patterns](./structural-patterns) | 第15章 構造のパターン |
+| [behavioral-patterns](./behavioral-patterns) | 第16章 振る舞いのパターン |
+| [patterns-in-typescript-and-go](./patterns-in-typescript-and-go) | 第17章 TypeScript と Go でのパターン（`ts/` と `go/`） |
