@@ -1,0 +1,24 @@
+{
+  "name": "@demo/monolith",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "format:check": "prettier --check src tests scripts checks",
+    "demo": "tsx scripts/demo.ts"
+  },
+  "dependencies": {
+    "@demo/expense": "workspace:*",
+    "@demo/notification": "workspace:*",
+    "@demo/organization": "workspace:*",
+    "@demo/payment": "workspace:*",
+    "@hono/node-server": "2.2.0",
+    "hono": "5.0.5"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

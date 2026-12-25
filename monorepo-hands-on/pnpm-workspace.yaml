@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - apps/*
+
+# 依存パッケージのインストール時スクリプトは、ここで許可したものだけ動く
+allowBuilds:
+  esbuild: true
+
+# pnpm がインストール時に追記した
+minimumReleaseAgeExclude:
+  - '@hono/node-server@2.2.0'

@@ -60,4 +60,6 @@ npm run demo
 | [data-per-service](./data-per-service) | 第41章 サービスごとのデータと結果整合性 |
 | [saga-and-outbox](./saga-and-outbox) | 第42章 Saga と Outbox |
 | [gateway-and-migration](./gateway-and-migration) | 第43章 API Gateway・BFF と、モノリスからの移行 |
+| [monorepo-hands-on](./monorepo-hands-on) | 第46章 モノレポを組む（npm ではなく pnpm。`npx pnpm@12.30.1 install` のあと `npx pnpm@12.30.1 demo`） |
+| [deciding-architecture](./deciding-architecture) | 第48章 アーキテクチャをどう決めるか |
 | [figures](./figures) | 第22章・第23章の図の元ファイル（SVG） |

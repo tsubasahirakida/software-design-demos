@@ -1,0 +1,25 @@
+{
+  "name": "@demo/expense",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "format:check": "prettier --check src tests"
+  },
+  "dependencies": {
+    "@demo/organization": "workspace:*",
+    "hono": "5.0.5"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
