@@ -51,4 +51,7 @@ npm run demo
 | [entity-and-value-object](./entity-and-value-object) | 第30章 エンティティと値オブジェクト |
 | [aggregate](./aggregate) | 第31章 集約 |
 | [repository](./repository) | 第32章 リポジトリ |
+| [domain-and-application-service](./domain-and-application-service) | 第33章 ドメインサービスとアプリケーションサービス |
+| [domain-event](./domain-event) | 第34章 ドメインイベント |
+| [cqrs-and-event-sourcing](./cqrs-and-event-sourcing) | 第35章 CQRS とイベントソーシング |
 | [figures](./figures) | 第22章・第23章の図の元ファイル（SVG） |
