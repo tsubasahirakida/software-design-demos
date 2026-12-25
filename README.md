@@ -57,4 +57,7 @@ npm run demo
 | [modular-monolith](./modular-monolith) | 第37章 モジュラーモノリス |
 | [service-boundaries](./service-boundaries) | 第39章 サービスをどこで分けるか |
 | [service-communication](./service-communication) | 第40章 サービスどうしの通信と障害 |
+| [data-per-service](./data-per-service) | 第41章 サービスごとのデータと結果整合性 |
+| [saga-and-outbox](./saga-and-outbox) | 第42章 Saga と Outbox |
+| [gateway-and-migration](./gateway-and-migration) | 第43章 API Gateway・BFF と、モノリスからの移行 |
 | [figures](./figures) | 第22章・第23章の図の元ファイル（SVG） |

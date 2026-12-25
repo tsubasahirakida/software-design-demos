@@ -1,0 +1,33 @@
+{
+  "name": "gateway-and-migration",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "demo": "tsx scripts/demo.ts",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "depcruise": "depcruise --config .dependency-cruiser.cjs platform monolith services stage0 stage1 stage2"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.2.0",
+    "hono": "5.0.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2",
+    "dependency-cruiser": "18.9.1"
+  }
+}
