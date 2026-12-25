@@ -42,12 +42,22 @@ if (!denied.ok) {
   console.log(`2回目の承認: ${approvalMessages[denied.error]}`)
 }
 
-// テストのコードを数える。空行は除く
-console.log('\n== 同じ4つの確認を書いたテスト ==')
+// テストの準備（vi.mock、beforeEach、afterEach）の行数を数える
+function setupLines(source: string): number {
+  let count = 0
+  let inHook = false
+  for (const line of source.split('\n')) {
+    if (/^(beforeEach|afterEach)\(/.test(line)) inHook = true
+    if (inHook || line.startsWith('vi.mock(')) count++
+    if (line === '})') inHook = false
+  }
+  return count
+}
+
+console.log('\n== テストの準備と差し替え ==')
 for (const file of ['before.test.ts', 'after.test.ts']) {
   const source = readFileSync(new URL(file, import.meta.url), 'utf8')
-  const lines = source.split('\n').filter((line) => line.trim() !== '').length
   // モジュールの差し替えと、時刻の差し替えを数える
   const fakes = source.match(/vi\.(mock|useFakeTimers)\(/g)?.length ?? 0
-  console.log(`${file}: ${lines} 行、差し替え ${fakes} 個`)
+  console.log(`${file}: 準備 ${setupLines(source)} 行、差し替え ${fakes} 個`)
 }

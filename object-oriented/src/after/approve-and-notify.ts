@@ -8,5 +8,5 @@ export function approveAndNotify(
   notifier: Notifier,
 ): void {
   report.approve(by)
-  notifier.notify(report.applicantId, `申請 ${report.id} が承認されました`)
+  notifier.send(report.applicantId, `申請 ${report.id} が承認されました`)
 }

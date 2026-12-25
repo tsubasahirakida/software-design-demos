@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { decideApproval } from './after/decide-approval.js'
+import { approve } from './after/approve.js'
+import { decideApproval, type Notification } from './after/decide-approval.js'
 import type { Actor, ExpenseReport } from './after/report.js'
 import { err } from './result.js'
 
@@ -41,5 +42,18 @@ describe('after', () => {
   it('承認済みは、もう承認できない', () => {
     const approved: ExpenseReport = { ...submitted, status: 'approved' }
     expect(decideApproval(approved, suzuki, now)).toEqual(err('not_submitted'))
+  })
+})
+
+describe('after の approve', () => {
+  it('承認した値を保存し、通知を呼ぶ', () => {
+    const reports = new Map([['1', submitted]])
+    const sent: Notification[] = []
+    const notify = (notification: Notification) => sent.push(notification)
+
+    approve({ reports, notify, now: () => now }, '1', suzuki)
+
+    expect(reports.get('1')?.status).toBe('approved')
+    expect(sent).toEqual([{ to: 'sato', message: '申請 1 が承認されました' }])
   })
 })
