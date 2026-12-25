@@ -1,0 +1,80 @@
+diff --git a/shared-model/employee.ts b/shared-model/employee.ts
+index 04daf42..8fa09ee 100644
+--- a/shared-model/employee.ts
++++ b/shared-model/employee.ts
+@@ -1,9 +1,13 @@
+ // 悪い例：組織、経費、支払い、通知が、同じ1つの型を使う
++export type Post = {
++  departmentId: string
++  rank: number // 1: 一般 3: 課長 4: 部長
++}
++
+ export type Employee = {
+   id: string
+   name: string
+-  departmentId: string
+-  rank: number // 1: 一般 3: 課長 4: 部長
++  posts: [Post, ...Post[]] // 兼務。先頭が主務
+   bankAccount: string
+   email: string
+ }
+diff --git a/shared-model/organization.test.ts b/shared-model/organization.test.ts
+index 2194b8c..a587e69 100644
+--- a/shared-model/organization.test.ts
++++ b/shared-model/organization.test.ts
+@@ -1,14 +1,15 @@
+ import { describe, expect, it } from 'vitest'
+-import { hire, transfer } from './organization.js'
++import { addPost, hire, transfer } from './organization.js'
++
++const sato = hire({ id: 'sato', name: '佐藤', departmentId: 'sales', rank: 1 })
+ 
+ describe('組織', () => {
+   it('社員を別の部署に異動させると、所属が変わる', () => {
+-    const sato = hire({
+-      id: 'sato',
+-      name: '佐藤',
+-      departmentId: 'sales',
+-      rank: 1,
+-    })
+-    expect(transfer(sato, 'planning').departmentId).toBe('planning')
++    expect(transfer(sato, 'planning').posts[0].departmentId).toBe('planning')
++  })
++
++  it('社員は複数の部署を兼務できる', () => {
++    const both = addPost(sato, { departmentId: 'planning', rank: 3 })
++    expect(both.posts.map((p) => p.departmentId)).toEqual(['sales', 'planning'])
+   })
+ })
+diff --git a/shared-model/organization.ts b/shared-model/organization.ts
+index 715e8d6..f4c6a45 100644
+--- a/shared-model/organization.ts
++++ b/shared-model/organization.ts
+@@ -1,4 +1,4 @@
+-import type { Employee } from './employee.js'
++import type { Employee, Post } from './employee.js'
+ 
+ export type NewEmployee = {
+   id: string
+@@ -11,13 +11,18 @@ export function hire(input: NewEmployee): Employee {
+   return {
+     id: input.id,
+     name: input.name,
+-    departmentId: input.departmentId,
+-    rank: input.rank,
++    posts: [{ departmentId: input.departmentId, rank: input.rank }],
+     bankAccount: `${input.id}-account`,
+     email: `${input.id}@example.com`,
+   }
+ }
+ 
++// 主務の部署を変える。兼務はそのまま残す
+ export function transfer(employee: Employee, departmentId: string): Employee {
+-  return { ...employee, departmentId }
++  const [main, ...others] = employee.posts
++  return { ...employee, posts: [{ ...main, departmentId }, ...others] }
++}
++
++export function addPost(employee: Employee, post: Post): Employee {
++  return { ...employee, posts: [...employee.posts, post] }
+ }

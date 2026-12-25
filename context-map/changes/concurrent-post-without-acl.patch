@@ -1,0 +1,39 @@
+diff --git a/without-acl/organization/employee.ts b/without-acl/organization/employee.ts
+index c47bf2c..ebbe21a 100644
+--- a/without-acl/organization/employee.ts
++++ b/without-acl/organization/employee.ts
+@@ -1,9 +1,13 @@
+ // 組織のコンテキストの「社員」。所属と役職を持つ
++export type Post = {
++  departmentId: string
++  rank: number // 1: 一般 3: 課長 4: 部長
++}
++
+ export type Employee = {
+   id: string
+   name: string
+-  departmentId: string
+-  rank: number // 1: 一般 3: 課長 4: 部長
++  posts: [Post, ...Post[]] // 兼務。先頭が主務
+ }
+ 
+ export type NewEmployee = {
+@@ -11,13 +15,16 @@ export type NewEmployee = {
+   name: string
+   departmentId: string
+   rank: number
++  concurrent?: Post[]
+ }
+ 
+ export function hire(input: NewEmployee): Employee {
+   return {
+     id: input.id,
+     name: input.name,
+-    departmentId: input.departmentId,
+-    rank: input.rank,
++    posts: [
++      { departmentId: input.departmentId, rank: input.rank },
++      ...(input.concurrent ?? []),
++    ],
+   }
+ }

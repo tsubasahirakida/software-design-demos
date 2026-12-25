@@ -1,0 +1,10 @@
+diff --git a/with-acl/expense/approver.ts b/with-acl/expense/approver.ts
+--- a/with-acl/expense/approver.ts
++++ b/with-acl/expense/approver.ts
+@@ -1,4 +1,6 @@
+ // 経費申請のコンテキストの言葉。部署も役職も出てこない
++export type { Employee } from '../organization/employee.js'
++
+ export type Approver = {
+   employeeId: string
+   supervisesApplicant: boolean

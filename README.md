@@ -46,4 +46,9 @@ npm run demo
 | [onion-refactoring](./onion-refactoring) | 第24章 3層からオニオンに作り変える |
 | [onion-testing-and-cost](./onion-testing-and-cost) | 第25章 オニオンのテストと、払う手間 |
 | [layer-or-feature](./layer-or-feature) | 第26章 層で分けるか機能で分けるか |
+| [ubiquitous-language-and-context](./ubiquitous-language-and-context) | 第28章 ユビキタス言語と境界づけられたコンテキスト |
+| [context-map](./context-map) | 第29章 コンテキストマップ |
+| [entity-and-value-object](./entity-and-value-object) | 第30章 エンティティと値オブジェクト |
+| [aggregate](./aggregate) | 第31章 集約 |
+| [repository](./repository) | 第32章 リポジトリ |
 | [figures](./figures) | 第22章・第23章の図の元ファイル（SVG） |

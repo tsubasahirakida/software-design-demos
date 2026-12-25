@@ -1,0 +1,29 @@
+diff --git a/shared-model/expense.ts b/shared-model/expense.ts
+index 8c6a262..9088e3d 100644
+--- a/shared-model/expense.ts
++++ b/shared-model/expense.ts
+@@ -19,8 +19,10 @@ export function approve(
+   approver: Employee,
+ ): Result<Report, ApprovalFailure> {
+   // 経費のルールの中に、組織の持ち方（部署と役職の番号）が出ている
+-  const supervises =
+-    approver.departmentId === applicant.departmentId && approver.rank >= 3
++  const supervises = approver.posts.some(
++    (post) =>
++      post.departmentId === applicant.posts[0].departmentId && post.rank >= 3,
++  )
+   if (!supervises) return err('approve_not_manager')
+   if (report.status !== 'submitted') return err('approve_not_submitted')
+   if (approver.id === report.applicantId) return err('approve_own_report')
+diff --git a/shared-model/payment.ts b/shared-model/payment.ts
+index 44fd961..35a264f 100644
+--- a/shared-model/payment.ts
++++ b/shared-model/payment.ts
+@@ -11,6 +11,6 @@ export function createTransfer(report: Report, applicant: Employee): Transfer {
+   return {
+     account: applicant.bankAccount,
+     amount: report.total,
+-    costCenter: applicant.departmentId,
++    costCenter: applicant.posts[0].departmentId, // 主務の部署に計上する
+   }
+ }

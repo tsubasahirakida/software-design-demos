@@ -1,0 +1,68 @@
+diff --git a/bounded/organization/employee.test.ts b/bounded/organization/employee.test.ts
+index 0a6e355..4c0665c 100644
+--- a/bounded/organization/employee.test.ts
++++ b/bounded/organization/employee.test.ts
+@@ -1,14 +1,15 @@
+ import { describe, expect, it } from 'vitest'
+-import { hire, transfer } from './employee.js'
++import { addPost, hire, transfer } from './employee.js'
++
++const sato = hire({ id: 'sato', name: '佐藤', departmentId: 'sales', rank: 1 })
+ 
+ describe('組織', () => {
+   it('社員を別の部署に異動させると、所属が変わる', () => {
+-    const sato = hire({
+-      id: 'sato',
+-      name: '佐藤',
+-      departmentId: 'sales',
+-      rank: 1,
+-    })
+-    expect(transfer(sato, 'planning').departmentId).toBe('planning')
++    expect(transfer(sato, 'planning').posts[0].departmentId).toBe('planning')
++  })
++
++  it('社員は複数の部署を兼務できる', () => {
++    const both = addPost(sato, { departmentId: 'planning', rank: 3 })
++    expect(both.posts.map((p) => p.departmentId)).toEqual(['sales', 'planning'])
+   })
+ })
+diff --git a/bounded/organization/employee.ts b/bounded/organization/employee.ts
+index 46f9915..2a808ff 100644
+--- a/bounded/organization/employee.ts
++++ b/bounded/organization/employee.ts
+@@ -1,9 +1,13 @@
+ // 組織のコンテキストの「社員」。所属と役職を持つ
++export type Post = {
++  departmentId: string
++  rank: number // 1: 一般 3: 課長 4: 部長
++}
++
+ export type Employee = {
+   id: string
+   name: string
+-  departmentId: string
+-  rank: number // 1: 一般 3: 課長 4: 部長
++  posts: [Post, ...Post[]] // 兼務。先頭が主務
+ }
+ 
+ export type NewEmployee = {
+@@ -17,11 +21,16 @@ export function hire(input: NewEmployee): Employee {
+   return {
+     id: input.id,
+     name: input.name,
+-    departmentId: input.departmentId,
+-    rank: input.rank,
++    posts: [{ departmentId: input.departmentId, rank: input.rank }],
+   }
+ }
+ 
++// 主務の部署を変える。兼務はそのまま残す
+ export function transfer(employee: Employee, departmentId: string): Employee {
+-  return { ...employee, departmentId }
++  const [main, ...others] = employee.posts
++  return { ...employee, posts: [{ ...main, departmentId }, ...others] }
++}
++
++export function addPost(employee: Employee, post: Post): Employee {
++  return { ...employee, posts: [...employee.posts, post] }
+ }

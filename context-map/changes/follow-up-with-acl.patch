@@ -1,0 +1,18 @@
+diff --git a/with-acl/expense/acl/organization-acl.ts b/with-acl/expense/acl/organization-acl.ts
+index 0d40af2..0207213 100644
+--- a/with-acl/expense/acl/organization-acl.ts
++++ b/with-acl/expense/acl/organization-acl.ts
+@@ -12,8 +12,11 @@ export function createApproverDirectory(
+       const supervisesApplicant =
+         applicant !== undefined &&
+         approver !== undefined &&
+-        approver.departmentId === applicant.departmentId &&
+-        approver.rank >= 3
++        approver.posts.some(
++          (post) =>
++            post.departmentId === applicant.posts[0].departmentId &&
++            post.rank >= 3,
++        )
+       return { employeeId: approverId, supervisesApplicant }
+     },
+   }

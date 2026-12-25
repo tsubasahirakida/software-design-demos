@@ -1,0 +1,58 @@
+diff --git a/without-acl/expense/approve.ts b/without-acl/expense/approve.ts
+index 405ca82..bd23f35 100644
+--- a/without-acl/expense/approve.ts
++++ b/without-acl/expense/approve.ts
+@@ -16,8 +16,10 @@ export function approve(
+   const supervises =
+     applicant !== undefined &&
+     actor !== undefined &&
+-    actor.departmentId === applicant.departmentId &&
+-    actor.rank >= 3
++    actor.posts.some(
++      (post) =>
++        post.departmentId === applicant.posts[0].departmentId && post.rank >= 3,
++    )
+   if (!supervises) return err('approve_not_manager')
+   if (report.status !== 'submitted') return err('approve_not_submitted')
+   if (actorId === report.applicantId) return err('approve_own_report')
+diff --git a/without-acl/expense/pending.ts b/without-acl/expense/pending.ts
+index 52449c1..49640ab 100644
+--- a/without-acl/expense/pending.ts
++++ b/without-acl/expense/pending.ts
+@@ -8,13 +8,17 @@ export function pendingFor(
+   organization: Organization,
+ ): Report[] {
+   const actor = organization.findEmployee(actorId)
+-  if (actor === undefined || actor.rank < 3) return []
++  if (actor === undefined) return []
+   return reports.filter((report) => {
+     const applicant = organization.findEmployee(report.applicantId)
+     return (
+       report.status === 'submitted' &&
+       report.applicantId !== actorId &&
+-      applicant?.departmentId === actor.departmentId
++      actor.posts.some(
++        (post) =>
++          post.departmentId === applicant?.posts[0].departmentId &&
++          post.rank >= 3,
++      )
+     )
+   })
+ }
+diff --git a/without-acl/expense/reject.ts b/without-acl/expense/reject.ts
+index 4a0788a..bd2b5d2 100644
+--- a/without-acl/expense/reject.ts
++++ b/without-acl/expense/reject.ts
+@@ -15,8 +15,10 @@ export function reject(
+   const supervises =
+     applicant !== undefined &&
+     actor !== undefined &&
+-    actor.departmentId === applicant.departmentId &&
+-    actor.rank >= 3
++    actor.posts.some(
++      (post) =>
++        post.departmentId === applicant.posts[0].departmentId && post.rank >= 3,
++    )
+   if (!supervises) return err('reject_not_manager')
+   if (report.status !== 'submitted') return err('reject_not_submitted')
+   if (actorId === report.applicantId) return err('reject_own_report')
